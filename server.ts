@@ -3,10 +3,7 @@ import path from "path";
 import { createServer as createHttpServer } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { createServer as createViteServer } from "vite";
-import dotenv from "dotenv";
 import os from "os";
-
-dotenv.config();
 
 // Initialize Express, HTTP Server and WebSocket Server
 const app = express();
@@ -54,15 +51,12 @@ const latencySamples: number[] = [];
 const maxLatencySamples = 100;
 let totalMessagesProcessed = 0;
 let messagesInLastWindow = 0;
-let lastUptimeCheck = Date.now();
 const serverStartedAt = Date.now();
 
-// Late throughput decay
+// Reset throughput tick counter
 setInterval(() => {
-  messagesInLastWindow = 0; // Reset throughput tick counter
+  messagesInLastWindow = 0;
 }, 5000);
-
-let serverDelayMs = 0; // Network Delay simulation setting (in ms)
 
 // Static metrics calculator helper
 function calculatePercentile(samples: number[], percentile: number): number {
@@ -128,14 +122,6 @@ wss.on("connection", (ws) => {
     }
   };
 
-  const delayWrapper = (cb: () => void) => {
-    if (serverDelayMs > 0) {
-      setTimeout(cb, serverDelayMs);
-    } else {
-      cb();
-    }
-  };
-
   // Welcome user
   safeSend("welcome", {
     socketId,
@@ -179,21 +165,12 @@ wss.on("connection", (ws) => {
       
       if (!eventType) return;
 
-      // Handle ping instantly for real round trips, or delay if simulated
+      // Handle ping round-trip
       if (eventType === "ping_client") {
-        delayWrapper(() => {
-          safeSend("pong", {
-            clientTimestamp: data.clientTimestamp,
-            serverRecvTimestamp: Date.now()
-          });
+        safeSend("pong", {
+          clientTimestamp: data.clientTimestamp,
+          serverRecvTimestamp: Date.now()
         });
-        return;
-      }
-
-      // Handle custom simulated latency setting
-      if (eventType === "set_delay") {
-        serverDelayMs = Math.max(0, Math.min(Number(data.delayMs), 2000));
-        // Broadcast delay metric updated
         return;
       }
 
@@ -209,11 +186,8 @@ wss.on("connection", (ws) => {
         return;
       }
 
-      // Other actions wrapped in latency simulation delay
-      delayWrapper(() => {
-        switch (eventType) {
+switch (eventType) {
           case "join": {
-            const oldChannel = connectionContext.channel;
             connectionContext.name = data.name || connectionContext.name;
             connectionContext.avatar = data.avatar || connectionContext.avatar;
             connectionContext.channel = data.channel || connectionContext.channel;
@@ -253,8 +227,7 @@ wss.on("connection", (ws) => {
               userName: connectionContext.name,
               text: data.text,
               timestamp: Date.now(),
-              channel: connectionContext.channel,
-              latencyMs: serverDelayMs // tag server simulated execution delay
+              channel: connectionContext.channel
             };
 
             chatHistory.push(msg);
@@ -289,12 +262,10 @@ wss.on("connection", (ws) => {
             break;
           }
         }
-      });
-
-    } catch (err) {
-      console.error("Failed to parse websocket frame", err);
-    }
-  });
+      } catch (err) {
+        console.error("Failed to parse websocket frame", err);
+      }
+    });
 
   ws.on("close", () => {
     connections.delete(socketId);
@@ -329,7 +300,7 @@ setInterval(() => {
     uptimeSeconds,
     activeUsersCount: connections.size,
     totalMessagesCount: totalMessagesProcessed,
-    messageThroughput: parseFloat((messagesInLastWindow / 5).toFixed(2)), // over 5s interval
+    messageThroughput: parseFloat((messagesInLastWindow / 5).toFixed(2)),
     averageLatencyMs: avgLat,
     p90LatencyMs: p90,
     p95LatencyMs: p95,
@@ -339,8 +310,7 @@ setInterval(() => {
       heapTotal: Math.round(memory.heapTotal / 1024 / 1024),
       heapUsed: Math.round(memory.heapUsed / 1024 / 1024),
       cpuPercent: getCpuUsage()
-    },
-    serverDelayMs
+    }
   };
 
   wss.clients.forEach((client) => {

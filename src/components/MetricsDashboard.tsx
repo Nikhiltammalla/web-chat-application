@@ -1,12 +1,11 @@
-import React, { useState } from 'react';
-import { Activity, Users, Zap, Terminal, Sliders, Wifi } from 'lucide-react';
+import React from 'react';
+import { Activity, Users, Zap, Terminal, Wifi } from 'lucide-react';
 import { SystemMetrics, PacketLog, LatencyRecord } from '../types';
 
 interface MetricsDashboardProps {
   metrics: SystemMetrics | null;
   packetLogs: PacketLog[];
   latencyHistory: LatencyRecord[];
-  onSetDelay: (delayMs: number) => void;
   isConnected: boolean;
 }
 
@@ -14,17 +13,8 @@ export default function MetricsDashboard({
   metrics,
   packetLogs,
   latencyHistory,
-  onSetDelay,
   isConnected,
 }: MetricsDashboardProps) {
-  const [injectedDelay, setInjectedDelay] = useState<number>(0);
-
-  // Settle local slider changes
-  const handleDelayChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = Number(e.target.value);
-    setInjectedDelay(val);
-    onSetDelay(val);
-  };
 
   // Format uptime for telemetry
   const formatUptime = (seconds: number) => {
@@ -167,39 +157,6 @@ export default function MetricsDashboard({
               </div>
             )}
             <div className="absolute top-1.5 left-2 text-[9px] text-slate-400 font-mono font-semibold">Live Trace (ms)</div>
-          </div>
-        </div>
-
-        {/* Network Jammer Delay Injector */}
-        <div id="delay-injector-panel" className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between mb-1.5">
-            <div className="flex items-center gap-1.5">
-              <Sliders className="w-3.5 h-3.5 text-indigo-600" />
-              <span className="text-[10px] uppercase font-bold text-slate-450 tracking-wider">ARTIFICIAL LAG INJECTOR</span>
-            </div>
-            <span className="text-[9px] font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 px-2 py-0.5 rounded">
-              +{injectedDelay}ms delay
-            </span>
-          </div>
-          <p className="text-[10px] text-slate-450 mb-3 leading-relaxed">
-            Throttle WebSocket interactions to stress-test client-side state handling. Slide upwards to observe P95 values spike dynamically.
-          </p>
-          <div className="flex items-center gap-3">
-            <input
-              type="range"
-              min="0"
-              max="1000"
-              step="50"
-              value={injectedDelay}
-              onChange={handleDelayChange}
-              className="w-full accent-indigo-600 bg-slate-100 rounded-lg cursor-pointer h-1.5"
-            />
-          </div>
-          <div className="flex justify-between text-[8px] font-mono text-slate-400 mt-1">
-            <span>0ms (LAN)</span>
-            <span>250ms (DSL)</span>
-            <span>500ms (3G Mobile)</span>
-            <span>1000ms (Satellite)</span>
           </div>
         </div>
 

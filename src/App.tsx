@@ -225,15 +225,6 @@ export default function App() {
     }
   };
 
-  // Set high-fidelity fake delays injected in server
-  const sendDelayChange = (delayMs: number) => {
-    if (socketRef.current && socketRef.current.readyState === WebSocket.OPEN) {
-      const payload = JSON.stringify({ type: 'set_delay', delayMs });
-      socketRef.current.send(payload);
-      logPacket('outgoing', 'SET_DELAY', payload.length);
-    }
-  };
-
   // Map users currently typing
   const typingUserNames = Object.entries(typingMap)
     .filter(([userId, isTyping]) => isTyping && userId !== socketId)
@@ -272,24 +263,23 @@ export default function App() {
             messages={messages}
             onSendMessage={sendMessage}
             onSendTyping={sendTyping}
-            onUpdateIdentity={updateIdentity}
-            typingUsers={typingUserNames}
-            activeChannel={activeChannel}
-            onSelectChannel={setActiveChannel}
-            clientPingMs={clientPingMs}
-            onTriggerPing={triggerPing}
-          />
-        </section>
+onUpdateIdentity={updateIdentity}
+             typingUsers={typingUserNames}
+             activeChannel={activeChannel}
+             onSelectChannel={setActiveChannel}
+             clientPingMs={clientPingMs}
+             onTriggerPing={triggerPing}
+           />
+         </section>
 
-        {/* Right Side Section: Live telemetry analytics panel */}
-        <aside className="w-80 md:w-96 shrink-0 h-full hidden lg:block">
-          <MetricsDashboard
-            metrics={metrics}
-            packetLogs={packetLogs}
-            latencyHistory={latencyHistory}
-            onSetDelay={sendDelayChange}
-            isConnected={isConnected}
-          />
+         {/* Right Side Section: Live telemetry analytics panel */}
+         <aside className="w-80 md:w-96 shrink-0 h-full hidden lg:block">
+           <MetricsDashboard
+             metrics={metrics}
+             packetLogs={packetLogs}
+             latencyHistory={latencyHistory}
+             isConnected={isConnected}
+           />
         </aside>
       </main>
     </div>

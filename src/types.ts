@@ -29,18 +29,17 @@ export interface SystemMetrics {
   uptimeSeconds: number;
   activeUsersCount: number;
   totalMessagesCount: number;
-  messageThroughput: number; // processed per second/minute
+  messageThroughput: number;
   averageLatencyMs: number;
   p90LatencyMs: number;
   p95LatencyMs: number;
   p99LatencyMs: number;
   memoryUsageCpu: {
-    rss: number; // MB
-    heapTotal: number; // MB
-    heapUsed: number; // MB
+    rss: number;
+    heapTotal: number;
+    heapUsed: number;
     cpuPercent: number;
   };
-  serverDelayMs: number; // Simulated server processing delay injector
 }
 
 export interface LatencyRecord {
