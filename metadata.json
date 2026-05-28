@@ -1,0 +1,6 @@
+{
+  "name": "LiveMetrics Chat",
+  "description": "Full-stack real-time web chat application featuring live performance observability, showing connection latency, P95 metrics, system uptime, and packet throughput.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
